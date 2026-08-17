@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalcuAcro 3.2 — Калькулятор РРЦ</title>
+<link rel="stylesheet" href="main.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head><body>
+<div class="app-shell">
+<header class="topbar">
+<div class="brand"><div class="brand-mark">R</div><div><div class="brand-title">CalcuAcro</div><div class="brand-subtitle">Калькулятор РРЦ · Россия</div></div></div>
+<div class="top-actions"><button class="ghost-button" id="ordersBtn">Заказы</button><button class="ghost-button" id="historyButton">История</button><button class="ghost-button" id="resetButton">Очистить</button></div>
+</header>
+
+<div class="page-grid"><main class="content">
+<section class="hero"><div><span class="eyebrow">РОЗНИЦА · РОССИЯ</span><h1>Рассчитайте стоимость</h1><p>Сначала расчёт — затем заказ или коммерческое предложение.</p></div><div class="hero-actions"><button class="light-button" id="createQuoteBtn">＋ Создать КП</button><div class="hero-badge">₽</div></div></section>
+
+<section class="card"><div class="section-head"><div><span class="step">01</span><h2>Размеры деталей</h2><p>Длина, ширина и количество в миллиметрах.</p></div><div class="section-total"><span>Площадь</span><strong id="detailsAreaTop">0,00 м²</strong></div></div>
+<div class="details-table-wrap"><table class="data-table" id="productTable"><thead><tr><th>Деталь</th><th>Длина, мм</th><th>Ширина, мм</th><th>Количество</th><th>Периметр, м.п.</th><th>Площадь, м²</th><th></th></tr></thead><tbody></tbody><tfoot><tr><td><strong>Итого</strong></td><td id="totalLength">0,00 м</td><td id="totalWidth">0,00 м</td><td id="totalQuantity">0</td><td id="totalPerimeter">0,00</td><td id="totalArea">0,00</td><td></td></tr></table></div>
+<div class="details-actions"><button class="secondary-button" id="addDetailButton">＋ Добавить деталь</button><span></span></div></section>
+
+<section class="card compact-card"><div class="section-head"><div><span class="step">02</span><h2>Материал и вес</h2><p>Вес рассчитывается автоматически.</p></div></div><div class="material-grid"><label class="field"><span>Толщина HPL compact, мм</span><input id="thickness" class="number-input" type="number" min="0" step="0.1" placeholder="Например, 12"></label><div class="result-box"><span>Вес деталей</span><strong id="totalWeight">0,000 кг</strong></div></div></section>
+
+<section class="card"><div class="section-head"><div><span class="step">03</span><h2>Материал столешниц</h2><p></p></div><div class="section-total"><span>Стоимость</span><strong id="countertopsTotal">0 ₽</strong></div></div><div id="countertopsList" class="catalog-list"></div></section>
+<section class="card"><div class="section-head"><div><span class="step">04</span><h2>Обработка</h2><p></p></div><div class="section-total"><span>Стоимость</span><strong id="processingTotal">0 ₽</strong></div></div><div id="processingList" class="service-list"></div></section>
+<section class="card"><div class="section-head"><div><span class="step">05</span><h2>Упаковка и доставка</h2><p></p></div><div class="section-total"><span>Стоимость</span><strong id="deliveryTotal">0 ₽</strong></div></div><div id="deliveryList" class="service-list"></div></section>
+<div class="bottom-actions"><button class="secondary-button" id="resetButtonBottom">Сбросить</button><button class="primary-button" id="calculateButton">Рассчитать итог</button></div>
+</main>
+
+<aside class="summary-card"><div class="summary-sticky"><div class="summary-head"><div><span class="eyebrow">ВАШ РАСЧЁТ</span><h2>Итоговая стоимость</h2></div><div class="summary-icon">₽</div></div>
+<div class="summary-main" id="overallTotal">0 ₽</div><div class="summary-lines"><div><span>Столешницы</span><strong id="summaryCountertops">0 ₽</strong></div><div><span>Обработка</span><strong id="summaryProcessing">0 ₽</strong></div><div><span>Упаковка и доставка</span><strong id="summaryDelivery">0 ₽</strong></div></div>
+<div class="summary-stats"><div><span>Площадь</span><strong id="summaryArea">0,00 м²</strong></div><div><span>Периметр</span><strong id="summaryPerimeter">0,00 м.п.</strong></div><div><span>Вес</span><strong id="summaryWeight">0,000 кг</strong></div></div>
+<div class="summary-buttons"><button class="primary-button wide" id="calculateButtonSide">Показать итог</button><button class="secondary-button wide" id="excelButton">Экспорт в Excel</button><button class="light-dark-button wide" id="createQuoteSide">Создать КП</button></div></div></aside>
+</div></div>
+
+<div class="modal" id="resultModal"><div class="modal-backdrop" data-close="resultModal"></div><div class="modal-dialog"><button class="modal-close" data-close="resultModal">×</button><span class="eyebrow">ГОТОВО</span><h2>Стоимость заказа</h2><div class="modal-total" id="modalTotal">0 ₽</div><div class="modal-details" id="modalDetails"></div><button class="primary-button wide" data-close="resultModal">Понятно</button></div></div>
+
+<div class="modal" id="quoteModal"><div class="modal-backdrop" data-close="quoteModal"></div><div class="modal-dialog large"><button class="modal-close" data-close="quoteModal">×</button><span class="eyebrow">КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ</span><h2 id="quoteModalTitle">Создать КП</h2>
+<div class="form-grid"><label>Клиент<input id="qClient" placeholder="ФИО / компания"></label><label>Телефон<input id="qPhone" placeholder="+7 ..."></label><label>E-mail<input id="qEmail" type="email" placeholder="client@example.ru"></label><label>Менеджер<input id="qManager" placeholder="Ответственный"></label><label>Комментарий<textarea id="qComment" rows="3" placeholder="Дополнительная информация"></textarea></label></div>
+<div class="quote-preview"><div><span>Номер</span><strong id="qNumber">КП-2026-0001</strong></div><div><span>Дата</span><strong id="qDate"></strong></div><div><span>Итого</span><strong id="qTotal">0 ₽</strong></div></div>
+<div class="modal-actions"><button class="secondary-button" data-close="quoteModal">Отмена</button><button class="primary-button" id="saveQuoteBtn">Сохранить КП</button><button class="primary-button" id="saveAndExcelBtn">Сохранить и Excel</button></div></div></div>
+
+<div class="modal" id="ordersModal"><div class="modal-backdrop" data-close="ordersModal"></div><div class="modal-dialog large"><button class="modal-close" data-close="ordersModal">×</button><span class="eyebrow">ЗАКАЗЫ</span><h2>Мои заказы</h2><div class="orders-toolbar"><input id="orderSearch" placeholder="Поиск по номеру, клиенту..."><button class="secondary-button" id="newQuoteFromOrders">＋ Новое КП</button></div><div id="ordersContent"></div></div></div>
+
+<div class="modal" id="historyModal"><div class="modal-backdrop" data-close="historyModal"></div><div class="modal-dialog large"><button class="modal-close" data-close="historyModal">×</button><span class="eyebrow">ИСТОРИЯ</span><h2>Последние расчёты</h2><div id="historyContent"></div></div></div>
+<script src="app.js" defer></script></body></html>
